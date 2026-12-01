@@ -28,7 +28,15 @@ export default {
     return await Promise.all(
       (locales as string[]).map((locale) => {
         return import(`./translations/${locale}.json`)
-          .then(({ default: data }) => ({ data: getTranslation(data), locale }))
+          .then(({ default: data }) => ({
+            data: Object.fromEntries(
+              Object.entries(data as Record<string, string>).map(([key, value]) => [
+                getTranslation(key),
+                value,
+              ])
+            ),
+            locale,
+          }))
           .catch(() => ({ data: {}, locale }));
       })
     );
