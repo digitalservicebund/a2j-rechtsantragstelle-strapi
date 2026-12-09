@@ -18,9 +18,7 @@
             "type": "enumeration",
             "enum": [
                 "auto",
-                "0",
-                "40",
-                "80"
+                "0"
             ],
             "default": "auto",
             "required": true
@@ -29,9 +27,7 @@
             "type": "enumeration",
             "enum": [
                 "auto",
-                "0",
-                "40",
-                "80"
+                "0"
             ],
             "default": "auto",
             "required": true
