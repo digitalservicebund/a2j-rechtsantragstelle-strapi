@@ -26,6 +26,24 @@
       "repeatable": true,
       "component": "table.row",
       "required": true
+    },
+    "paddingTop": {
+      "type": "enumeration",
+      "enum": [
+        "auto",
+        "0"
+      ],
+      "default": "auto",
+      "required": false
+    },
+    "paddingBottom": {
+      "type": "enumeration",
+      "enum": [
+        "auto",
+        "0"
+      ],
+      "default": "auto",
+      "required": false
     }
   }
 }
