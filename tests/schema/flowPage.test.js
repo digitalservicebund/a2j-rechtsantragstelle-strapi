@@ -40,6 +40,10 @@ describe("flow page schema", () => {
     );
   });
 
+  it("shows the back button label for every page kind", () => {
+    expect(flowPage.backButtonLabel.conditions).toBeUndefined();
+  });
+
   it("puts every plain field before the first dynamic zone", () => {
     const types = Object.values(flowPage).map(({ type }) => type);
     const firstZone = types.indexOf("dynamiczone");
