@@ -275,7 +275,7 @@
         }
       }
     },
-    "form_pre_form": {
+    "pre_form": {
       "type": "dynamiczone",
       "pluginOptions": {
         "i18n": {
@@ -297,36 +297,14 @@
       ],
       "conditions": {
         "visible": {
-          "==": [
+          "in": [
             {
               "var": "pageKind"
             },
-            "form"
-          ]
-        }
-      }
-    },
-    "vorab_pre_form": {
-      "type": "dynamiczone",
-      "pluginOptions": {
-        "i18n": {
-          "localized": true
-        }
-      },
-      "components": [
-        "basic.heading",
-        "basic.paragraph",
-        "page.inline-notice",
-        "page.details-summary",
-        "page.badge"
-      ],
-      "conditions": {
-        "visible": {
-          "==": [
-            {
-              "var": "pageKind"
-            },
-            "vorabcheck"
+            [
+              "form",
+              "vorabcheck"
+            ]
           ]
         }
       }

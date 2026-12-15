@@ -162,13 +162,7 @@ describe("flow pages", () => {
 
     it("puts every plain field before the dynamic zones", () => {
       const fields = configuration.layouts.edit.flat().map(({ name }) => name);
-      const zones = [
-        "form_pre_form",
-        "vorab_pre_form",
-        "form",
-        "post_form",
-        "freeZone",
-      ];
+      const zones = ["pre_form", "form", "post_form", "freeZone"];
       expect(fields.slice(-zones.length)).toEqual(zones);
     });
   });

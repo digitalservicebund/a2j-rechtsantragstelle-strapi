@@ -25,8 +25,7 @@ describe("flow page schema", () => {
 
   // Until the old collections are removed, both must offer the same components
   it.each([
-    ["form_pre_form", formFlowPage.pre_form],
-    ["vorab_pre_form", vorabCheckPage.pre_form],
+    ["pre_form", formFlowPage.pre_form],
     ["form", formFlowPage.form],
     ["post_form", formFlowPage.post_form],
     ["freeZone", resultPage.freeZone],
@@ -34,11 +33,15 @@ describe("flow page schema", () => {
     expect(flowPage[zone].components).toEqual(oldZone.components);
   });
 
-  it("offers every pre-check form component", () => {
-    expect(flowPage.form.components).toEqual(
-      expect.arrayContaining(vorabCheckPage.form.components),
-    );
-  });
+  // Form and pre-check pages share these zones
+  it.each(["pre_form", "form"])(
+    "%s offers every pre-check component",
+    (zone) => {
+      expect(flowPage[zone].components).toEqual(
+        expect.arrayContaining(vorabCheckPage[zone].components),
+      );
+    },
+  );
 
   it("shows the back button label for every page kind", () => {
     expect(flowPage.backButtonLabel.conditions).toBeUndefined();
