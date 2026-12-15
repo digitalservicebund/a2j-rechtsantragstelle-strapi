@@ -1,5 +1,8 @@
 "use strict";
 
+const { registerFlowPageMiddleware } = require("./flowPage/documentMiddleware");
+const { configureFlowPageViews } = require("./flowPage/viewConfiguration");
+
 module.exports = {
   /**
    * An asynchronous register function that runs before
@@ -7,7 +10,9 @@ module.exports = {
    *
    * This gives you an opportunity to extend code.
    */
-  register({ strapi }) {},
+  register({ strapi }) {
+    registerFlowPageMiddleware(strapi);
+  },
 
   /**
    * An asynchronous bootstrap function that runs before
@@ -47,5 +52,7 @@ module.exports = {
     await strapi
       .service("plugin::users-permissions.role")
       .updateRole(_authenticated.id, _authenticated);
+
+    await configureFlowPageViews(strapi);
   },
 };

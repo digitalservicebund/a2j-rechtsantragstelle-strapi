@@ -14,3 +14,4 @@ it("strapi is defined", () => {
   expect(strapi).toBeDefined();
 });
 require("./content");
+require("./flowPage");
