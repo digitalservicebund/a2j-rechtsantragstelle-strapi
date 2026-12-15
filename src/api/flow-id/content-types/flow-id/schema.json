@@ -4,7 +4,7 @@
   "info": {
     "singularName": "flow-id",
     "pluralName": "flow-ids",
-    "displayName": "FlowId"
+    "displayName": "Flow IDs"
   },
   "options": {
     "draftAndPublish": false

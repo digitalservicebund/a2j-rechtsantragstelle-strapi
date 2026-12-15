@@ -4,7 +4,7 @@
   "info": {
     "singularName": "error",
     "pluralName": "errors",
-    "displayName": "Error",
+    "displayName": "Error Messages",
     "description": ""
   },
   "options": {
