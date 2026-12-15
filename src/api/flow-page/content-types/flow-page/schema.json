@@ -1,0 +1,407 @@
+{
+  "kind": "collectionType",
+  "collectionName": "flow_pages",
+  "info": {
+    "singularName": "flow-page",
+    "pluralName": "flow-pages",
+    "displayName": "Flow Pages",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {
+    "i18n": {
+      "localized": true
+    }
+  },
+  "attributes": {
+    "pageType": {
+      "type": "enumeration",
+      "required": true,
+      "enum": [
+        "form",
+        "vorabcheck",
+        "result"
+      ],
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "pageTitle": {
+      "type": "string",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      },
+      "required": true
+    },
+    "stepId": {
+      "type": "string",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      },
+      "required": true
+    },
+    "flow_id": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::flow-id.flow-id"
+    },
+    "domain": {
+      "type": "enumeration",
+      "enum": [
+        "Beratungshilfe",
+        "Prozesskostenhilfe",
+        "Fluggastrechte",
+        "Geld einklagen",
+        "Kontopfändung",
+        "Nachlass",
+        "Grundbuchauszug"
+      ],
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "preHeading": {
+      "type": "string",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      },
+      "required": false,
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "pageType"
+            },
+            "form"
+          ]
+        }
+      }
+    },
+    "heading": {
+      "type": "string",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      },
+      "required": true,
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "pageType"
+            },
+            "form"
+          ]
+        }
+      }
+    },
+    "nextButtonLabel": {
+      "type": "string",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      },
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "pageType"
+            },
+            [
+              "form",
+              "vorabcheck"
+            ]
+          ]
+        }
+      }
+    },
+    "backButtonLabel": {
+      "type": "string",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "resultType": {
+      "type": "enumeration",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      },
+      "required": true,
+      "default": "error",
+      "enum": [
+        "error",
+        "success",
+        "warning",
+        "info"
+      ],
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "pageType"
+            },
+            "result"
+          ]
+        }
+      }
+    },
+    "resultHeading": {
+      "type": "component",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      },
+      "component": "basic.heading",
+      "repeatable": false,
+      "required": true,
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "pageType"
+            },
+            "result"
+          ]
+        }
+      }
+    },
+    "hintText": {
+      "type": "component",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      },
+      "component": "basic.paragraph",
+      "repeatable": false,
+      "required": false,
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "pageType"
+            },
+            "result"
+          ]
+        }
+      }
+    },
+    "nextLink": {
+      "type": "component",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      },
+      "component": "basic.link",
+      "repeatable": false,
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "pageType"
+            },
+            "result"
+          ]
+        }
+      }
+    },
+    "hintButton": {
+      "type": "component",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      },
+      "component": "form-elements.button",
+      "repeatable": false,
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "pageType"
+            },
+            "result"
+          ]
+        }
+      }
+    },
+    "documents": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::element-with-id.element-with-id",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "pageType"
+            },
+            "result"
+          ]
+        }
+      }
+    },
+    "nextSteps": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::element-with-id.element-with-id",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "pageType"
+            },
+            "result"
+          ]
+        }
+      }
+    },
+    "pre_form": {
+      "type": "dynamiczone",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      },
+      "components": [
+        "basic.heading",
+        "basic.paragraph",
+        "page.box",
+        "page.table-of-contents",
+        "page.array-summary",
+        "page.list",
+        "page.inline-notice",
+        "page.summary-overview-section",
+        "page.email-capture",
+        "page.details-summary",
+        "page.badge"
+      ],
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "pageType"
+            },
+            [
+              "form",
+              "vorabcheck"
+            ]
+          ]
+        }
+      }
+    },
+    "form": {
+      "type": "dynamiczone",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      },
+      "components": [
+        "form-elements.input",
+        "form-elements.textarea",
+        "form-elements.select",
+        "form-elements.checkbox",
+        "form-elements.dropdown",
+        "form-elements.tile-group",
+        "form-elements.date-input",
+        "form-elements.time-input",
+        "form-elements.files-upload",
+        "form-elements.auto-suggest-input",
+        "form-elements.fieldset",
+        "form-elements.number-increment",
+        "form-elements.standalone-checkbox"
+      ],
+      "conditions": {
+        "visible": {
+          "in": [
+            {
+              "var": "pageType"
+            },
+            [
+              "form",
+              "vorabcheck"
+            ]
+          ]
+        }
+      }
+    },
+    "post_form": {
+      "type": "dynamiczone",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      },
+      "components": [
+        "basic.heading",
+        "basic.paragraph",
+        "page.box",
+        "page.inline-notice",
+        "page.table-of-contents",
+        "page.list",
+        "page.user-feedback",
+        "page.email-capture",
+        "page.badge"
+      ],
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "pageType"
+            },
+            "form"
+          ]
+        }
+      }
+    },
+    "freeZone": {
+      "type": "dynamiczone",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      },
+      "components": [
+        "basic.heading",
+        "basic.link",
+        "basic.paragraph",
+        "page.list",
+        "page.inline-notice",
+        "page.details-summary",
+        "page.box",
+        "page.user-feedback",
+        "page.badge"
+      ],
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "pageType"
+            },
+            "result"
+          ]
+        }
+      }
+    }
+  }
+}
