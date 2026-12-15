@@ -160,10 +160,57 @@ describe("flow pages", () => {
       expect(configuration.metadatas.domain.edit.editable).toBe(false);
     });
 
-    it("puts every plain field before the dynamic zones", () => {
+    it("orders the zones and buttons like the app renders them", () => {
       const fields = configuration.layouts.edit.flat().map(({ name }) => name);
-      const zones = ["pre_form", "form", "post_form", "freeZone"];
-      expect(fields.slice(-zones.length)).toEqual(zones);
+      const positionOf = (name) => fields.indexOf(name);
+
+      expect(positionOf("heading")).toBeLessThan(positionOf("pre_form"));
+      expect(positionOf("pre_form")).toBeLessThan(positionOf("form"));
+      expect(positionOf("form")).toBeLessThan(positionOf("backButtonLabel"));
+      expect(positionOf("backButtonLabel")).toBeLessThan(
+        positionOf("post_form"),
+      );
+      expect(positionOf("hintButton")).toBeLessThan(positionOf("nextLink"));
+      expect(positionOf("nextLink")).toBeLessThan(positionOf("freeZone"));
     });
+
+    // Same grouping as useDocumentLayout in @strapi/content-manager: a zone gets its own box
+    // and moves the box index by two, so after two zones in a row the next row is a box of its own
+    const boxesOf = (rows, attributes) => {
+      let boxIndex = 0;
+      const boxes = [];
+      rows.forEach((row) => {
+        const names = row.map(({ name }) => name);
+        if (names.some((name) => attributes[name].type === "dynamiczone")) {
+          boxes.push(null);
+          boxIndex += 2;
+        } else if (boxes[boxIndex]) {
+          boxes[boxIndex].push(...names);
+        } else {
+          boxes.push(names);
+        }
+      });
+      return boxes.filter(Boolean);
+    };
+
+    // A box with only hidden fields shows up empty
+    it.each(["form", "vorabcheck", "result"])(
+      "leaves no empty box on %s pages",
+      (pageType) => {
+        const { attributes } = strapi.contentType(FLOW_PAGE);
+        const isVisible = (name) => {
+          const rule = attributes[name].conditions?.visible;
+          if (!rule) return true;
+          const [operator, [, value]] = Object.entries(rule)[0];
+          return operator === "=="
+            ? value === pageType
+            : value.includes(pageType);
+        };
+
+        boxesOf(configuration.layouts.edit, attributes).forEach((box) =>
+          expect(box.some(isVisible)).toBe(true),
+        );
+      },
+    );
   });
 });

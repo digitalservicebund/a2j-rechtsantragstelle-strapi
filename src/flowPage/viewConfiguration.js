@@ -4,8 +4,11 @@ const FLOW_PAGE = "api::flow-page.flow-page";
 
 const LIST = ["domain", "pageTitle", "pageType", "stepId"];
 
-// Every plain field before the dynamic zones. Each zone splits the layout,
-// and hidden fields after a zone leave empty boxes.
+// In the order the app renders the page, as far as Strapi's boxes allow. Each dynamic zone
+// starts a new box, and after two zones in a row every following row is a box of its own.
+// A box with only hidden fields shows up empty, so the only row after the zones is the
+// button labels (backButtonLabel shows on every page type). The result fields that the app
+// renders below the buttons (nextLink, documents, nextSteps) sit in the top box instead.
 const EDIT = [
   [
     { name: "pageType", size: 6 },
@@ -23,20 +26,20 @@ const EDIT = [
     { name: "preHeading", size: 6 },
     { name: "heading", size: 6 },
   ],
-  [
-    { name: "nextButtonLabel", size: 6 },
-    { name: "backButtonLabel", size: 6 },
-  ],
   [{ name: "resultHeading", size: 12 }],
   [{ name: "hintText", size: 12 }],
-  [{ name: "nextLink", size: 12 }],
   [{ name: "hintButton", size: 12 }],
+  [{ name: "nextLink", size: 12 }],
   [
     { name: "documents", size: 6 },
     { name: "nextSteps", size: 6 },
   ],
   [{ name: "pre_form", size: 12 }],
   [{ name: "form", size: 12 }],
+  [
+    { name: "backButtonLabel", size: 6 },
+    { name: "nextButtonLabel", size: 6 },
+  ],
   [{ name: "post_form", size: 12 }],
   [{ name: "freeZone", size: 12 }],
 ];
@@ -61,7 +64,7 @@ const LABELS = {
   pre_form: "Content before the form",
   form: "Form fields",
   post_form: "Content after the form",
-  freeZone: "Content",
+  freeZone: "Content below the result",
 };
 
 const RELATION_MAIN_FIELDS = {
