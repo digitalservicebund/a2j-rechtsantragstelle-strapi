@@ -2,13 +2,13 @@
 
 const FLOW_PAGE = "api::flow-page.flow-page";
 
-const LIST = ["domain", "pageTitle", "pageKind", "stepId"];
+const LIST = ["domain", "pageTitle", "pageType", "stepId"];
 
 // Every plain field before the dynamic zones. Each zone splits the layout,
 // and hidden fields after a zone leave empty boxes.
 const EDIT = [
   [
-    { name: "pageKind", size: 6 },
+    { name: "pageType", size: 6 },
     { name: "flow_id", size: 6 },
   ],
   [
@@ -17,7 +17,7 @@ const EDIT = [
   ],
   [
     { name: "domain", size: 6 },
-    { name: "pageType", size: 6 },
+    { name: "resultType", size: 6 },
   ],
   [
     { name: "preHeading", size: 6 },
@@ -42,12 +42,12 @@ const EDIT = [
 ];
 
 const LABELS = {
-  pageKind: "Page kind",
+  pageType: "Page type",
   flow_id: "Flow",
   stepId: "Step ID",
   pageTitle: "Page title",
   domain: "Domain",
-  pageType: "Result type",
+  resultType: "Result type",
   preHeading: "Pre-heading",
   heading: "Heading",
   resultHeading: "Heading",

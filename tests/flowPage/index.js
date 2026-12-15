@@ -8,7 +8,7 @@ describe("flow pages", () => {
   const createFormPage = (flow, stepId) =>
     strapi.documents(FLOW_PAGE).create({
       data: {
-        pageKind: "form",
+        pageType: "form",
         pageTitle: stepId,
         stepId,
         heading: "Heading",
@@ -67,7 +67,7 @@ describe("flow pages", () => {
     it("ignores a value sent by the client", async () => {
       const page = await strapi.documents(FLOW_PAGE).create({
         data: {
-          pageKind: "form",
+          pageType: "form",
           pageTitle: "/domain-client",
           stepId: "/domain-client",
           heading: "Heading",
@@ -150,7 +150,7 @@ describe("flow pages", () => {
       expect(configuration.layouts.list).toEqual([
         "domain",
         "pageTitle",
-        "pageKind",
+        "pageType",
         "stepId",
       ]);
       expect(configuration.settings.defaultSortBy).toBe("domain");
