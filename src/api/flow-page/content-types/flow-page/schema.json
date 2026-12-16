@@ -4,7 +4,7 @@
   "info": {
     "singularName": "flow-page",
     "pluralName": "flow-pages",
-    "displayName": "Flow Pages",
+    "displayName": "Form Pages",
     "description": ""
   },
   "options": {
@@ -19,11 +19,7 @@
     "pageType": {
       "type": "enumeration",
       "required": true,
-      "enum": [
-        "form",
-        "vorabcheck",
-        "result"
-      ],
+      "enum": ["form", "vorabcheck", "result"],
       "pluginOptions": {
         "i18n": {
           "localized": false
@@ -63,6 +59,29 @@
         "Kontopfändung",
         "Nachlass",
         "Grundbuchauszug"
+      ],
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "themengebiet": {
+      "type": "enumeration",
+      "enum": [
+        "Justiz-IT und elektronischer Rechtsverkehr",
+        "Finanzielle Hilfen und Bezahlen",
+        "Zivilverfahren",
+        "Schulden, Insolvenz und Vollstreckung",
+        "Europa und Internationales",
+        "Familie und Erbe",
+        "Justizorganisation und Gremien",
+        "Handelsregister, Vereinsregister und Grundbuch",
+        "Gesetze und Rechtsprechung",
+        "Gerichte und Fachleute finden",
+        "Strafverfahren und Strafvollzug",
+        "Meta: Navigation und Pflichtseiten",
+        "General"
       ],
       "pluginOptions": {
         "i18n": {
@@ -121,10 +140,7 @@
             {
               "var": "pageType"
             },
-            [
-              "form",
-              "vorabcheck"
-            ]
+            ["form", "vorabcheck"]
           ]
         }
       }
@@ -146,12 +162,7 @@
       },
       "required": true,
       "default": "error",
-      "enum": [
-        "error",
-        "success",
-        "warning",
-        "info"
-      ],
+      "enum": ["error", "success", "warning", "info"],
       "conditions": {
         "visible": {
           "==": [
@@ -301,10 +312,7 @@
             {
               "var": "pageType"
             },
-            [
-              "form",
-              "vorabcheck"
-            ]
+            ["form", "vorabcheck"]
           ]
         }
       }
@@ -337,10 +345,7 @@
             {
               "var": "pageType"
             },
-            [
-              "form",
-              "vorabcheck"
-            ]
+            ["form", "vorabcheck"]
           ]
         }
       }
