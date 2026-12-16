@@ -94,6 +94,7 @@ To test it against real data locally:
 2. Start Strapi with `npm run develop` and log in as a super admin
 3. Open "Form Pages migration" in the main menu
 4. Click "Precheck" and look at the report: duplicate flow and step pairs and empty required fields without a default lead to errors
-5. Click "Migrate". It deletes all Form Pages first, so you can run it again at any time. It refuses to run once a Form Page was changed after the last migration, so edits made after the switch-over are never lost
+5. Click "Migrate". It deletes all Form Pages first, so you can run it again at any time. It refuses to run once a Form Page was changed after the last migration, so edits made after the switch-over are never lost.
+6. Wait for the report. If Strapi restarts during a run, Form Pages stay half filled. The next report warns about it and Migrate runs again without the check from step 5.
 
 The same runs without the admin page: `POST /flow-page-migration/run[?precheck=true]` with a super admin's token.

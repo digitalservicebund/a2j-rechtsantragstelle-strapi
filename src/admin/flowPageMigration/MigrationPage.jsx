@@ -114,10 +114,19 @@ const Report = ({ report }) => {
   ];
   return (
     <>
+      {report.previousRunUnfinished && (
+        <Box paddingTop={6}>
+          <Alert variant="warning" title="The last migration did not finish">
+            Form Pages are only partly filled, so some flows still show the old
+            pages. Click Migrate again and wait for the report. Do not restart
+            Strapi while it runs.
+          </Alert>
+        </Box>
+      )}
       <ReportTable title="Summary" rows={summary} columns={["name", "value"]} />
       <ReportTable
         title="Errors"
-        description="These old pages were not copied. Fix them in the old collection and run the migration again."
+        description="These old pages were not copied, so their flows keep showing the old page. Follow the fix column, then run the migration again."
         rows={report.errors}
         columns={[
           "kind",
@@ -126,6 +135,7 @@ const Report = ({ report }) => {
           "stepId",
           "documentId",
           "message",
+          "fix",
         ]}
       />
       <ReportTable
@@ -181,6 +191,10 @@ const Instructions = () => (
         again, so you can run it as often as you need. Once someone has changed
         a Form Page after a migration, Migrate refuses to run, so those changes
         are not lost.
+      </Typography>
+      <Typography>
+        4. Wait for the report. If Strapi restarts during a run, Form Pages stay
+        half filled and the next report warns about it. Then run Migrate again.
       </Typography>
       <Typography fontWeight="bold">
         On Strapi staging, only click Migrate at the switch-over. Otherwise the

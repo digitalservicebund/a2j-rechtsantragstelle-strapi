@@ -9,6 +9,7 @@ const ERROR = "api::error.error";
 const ELEMENT = "api::element-with-id.element-with-id";
 const ENDPOINT = "/flow-page-migration/run";
 const PASSWORD = "Migration1234";
+const STORE = { type: "core", name: "flow-page-migration" };
 
 describe("flow page migration", () => {
   let flowA;
@@ -136,6 +137,18 @@ describe("flow page migration", () => {
       ),
     );
 
+    // Published before heading became required, so its copy cannot be published
+    await createPublished(FORM_PAGE, {
+      pageTitle: "Invalid",
+      stepId: "/migration-invalid",
+      heading: "Removed below",
+      flow_ids: [flowA.documentId],
+    });
+    await strapi.db
+      .connection(strapi.db.metadata.get(FORM_PAGE).tableName)
+      .where({ step_id: "/migration-invalid" })
+      .update({ heading: null });
+
     await createPublished(RESULT_PAGE, {
       pageTitle: "Result",
       stepId: "/migration-result",
@@ -218,17 +231,34 @@ describe("flow page migration", () => {
       ({ body: report } = await runMigration(superAdminToken).expect(200));
     });
 
-    it("only fails on the duplicate step, naming the old page", () => {
-      expect(report.errors).toHaveLength(1);
-      const [error] = report.errors;
+    const errorFor = (stepId) =>
+      report.errors.find((error) => error.stepId === stepId);
+
+    it("only fails on the duplicate step and the invalid page", () => {
+      expect(report.errors.map(({ stepId }) => stepId).sort()).toEqual([
+        "/migration-duplicate",
+        "/migration-invalid",
+      ]);
+    });
+
+    it("names the old page of a duplicate step and how to fix it", () => {
+      const error = errorFor("/migration-duplicate");
+
       expect(error).toMatchObject({
         kind: "vorabcheck",
         flowId: "/migration-a/flow",
-        stepId: "/migration-duplicate",
       });
       expect(duplicates.map(({ documentId }) => documentId)).toContain(
         error.documentId,
       );
+      expect(error.fix).toMatch("Duplicate flow and step");
+    });
+
+    it("names the invalid field and how to fix it", () => {
+      const error = errorFor("/migration-invalid");
+
+      expect(error.message).toMatch("heading");
+      expect(error.fix).toMatch("old page");
     });
 
     it("gives each flow its own copy of a shared page", async () => {
@@ -308,6 +338,10 @@ describe("flow page migration", () => {
       expect(status).toBe("published");
     });
 
+    it("reports that the run finished", () => {
+      expect(report.previousRunUnfinished).toBe(false);
+    });
+
     it("gives the same result when run again", async () => {
       const countAfterFirstRun = await flowPageCount();
       const { body: secondReport } =
@@ -340,6 +374,35 @@ describe("flow page migration", () => {
       ).expect(200);
 
       expect(body.changedSinceLastRun).toBe(1);
+    });
+  });
+
+  // Runs after "run": a stopped run leaves Form Pages half filled
+  describe("after a run that did not finish", () => {
+    beforeAll(async () => {
+      await strapi
+        .store(STORE)
+        .set({ key: "startedAt", value: new Date().toISOString() });
+    });
+
+    it("warns in the precheck", async () => {
+      const { body } = await runMigration(
+        superAdminToken,
+        "?precheck=true",
+      ).expect(200);
+
+      expect(body.previousRunUnfinished).toBe(true);
+    });
+
+    it("allows Migrate although Form Pages changed, then clears the warning", async () => {
+      const { body } = await runMigration(superAdminToken).expect(200);
+
+      expect(body.previousRunUnfinished).toBe(true);
+      const { body: precheck } = await runMigration(
+        superAdminToken,
+        "?precheck=true",
+      ).expect(200);
+      expect(precheck.previousRunUnfinished).toBe(false);
     });
   });
 });

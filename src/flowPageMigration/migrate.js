@@ -94,14 +94,37 @@ const clearFlowPages = async (strapi) => {
 };
 
 // Form Pages changed after the last run. Before the first run there is nothing to protect.
-const countChangedSinceLastRun = async (strapi) => {
-  const lastRun = await strapi.store(STORE).get({ key: "lastRun" });
+const countChangedSinceLastRun = async (strapi, lastRun) => {
   if (!lastRun) return 0;
   const rows = await strapi.db.query(FLOW_PAGE).findMany({
     select: ["documentId"],
     where: { updatedAt: { $gt: lastRun } },
   });
   return new Set(rows.map(({ documentId }) => documentId)).size;
+};
+
+// Strapi validation errors name each invalid field in their details
+const messageOf = (error) => {
+  const fields = (error.details?.errors ?? []).map(
+    ({ path, message }) => `${path.join(".")}: ${message}`,
+  );
+  return fields.length > 0 ? fields.join("; ") : error.message;
+};
+
+const fixFor = (error, duplicates) => {
+  const isDuplicate = duplicates.some(
+    ({ flowId, stepId, locale }) =>
+      flowId === error.flowId &&
+      stepId === error.stepId &&
+      locale === error.locale,
+  );
+  if (isDuplicate) {
+    return "Another old page has this step in the same flow. See Duplicate flow and step, keep one page and delete the others.";
+  }
+  if (error.validation) {
+    return "Fill in or correct the fields from the message in the old page, then run Migrate again.";
+  }
+  return "Open the old page and check it. If nothing looks wrong, ask a developer.";
 };
 
 // Copies FormFlowPage, VorabCheckPage and ResultPage into Form Pages. A page shared by several
@@ -136,8 +159,19 @@ const runFlowPageMigration = async (strapi, { precheck = false } = {}) => {
   // Copy per source document and flow, so further locales join the same document
   const copyIds = new Map();
 
-  report.changedSinceLastRun = await countChangedSinceLastRun(strapi);
-  if (!precheck && report.changedSinceLastRun > 0) {
+  const store = strapi.store(STORE);
+  const lastRun = await store.get({ key: "lastRun" });
+  const lastStart = await store.get({ key: "startedAt" });
+  // A stopped run leaves Form Pages half filled, so Migrate may replace them
+  report.previousRunUnfinished = Boolean(
+    lastStart && (!lastRun || lastStart > lastRun),
+  );
+  report.changedSinceLastRun = await countChangedSinceLastRun(strapi, lastRun);
+  if (
+    !precheck &&
+    !report.previousRunUnfinished &&
+    report.changedSinceLastRun > 0
+  ) {
     const count = report.changedSinceLastRun;
     throw new FlowPagesChangedError(
       `${count} Form ${count === 1 ? "Page was" : "Pages were"} changed after the last migration. ` +
@@ -145,7 +179,10 @@ const runFlowPageMigration = async (strapi, { precheck = false } = {}) => {
     );
   }
 
-  if (!precheck) report.deleted = await clearFlowPages(strapi);
+  if (!precheck) {
+    await store.set({ key: "startedAt", value: new Date().toISOString() });
+    report.deleted = await clearFlowPages(strapi);
+  }
 
   for (const source of SOURCES) {
     const populate = buildPopulate(
@@ -232,7 +269,12 @@ const runFlowPageMigration = async (strapi, { precheck = false } = {}) => {
               }
             }
           } catch (error) {
-            report.errors.push({ ...page, flowId, message: error.message });
+            report.errors.push({
+              ...page,
+              flowId,
+              message: messageOf(error),
+              validation: error.name === "ValidationError",
+            });
           }
         }
       }
@@ -242,10 +284,12 @@ const runFlowPageMigration = async (strapi, { precheck = false } = {}) => {
   report.duplicates = [...pagesByStep.values()].filter(
     ({ pages }) => pages.length > 1,
   );
+  report.errors = report.errors.map(({ validation, ...error }) => ({
+    ...error,
+    fix: fixFor({ ...error, validation }, report.duplicates),
+  }));
   if (!precheck) {
-    await strapi
-      .store(STORE)
-      .set({ key: "lastRun", value: new Date().toISOString() });
+    await store.set({ key: "lastRun", value: new Date().toISOString() });
   }
   report.durationMs = Date.now() - startedAt;
   return report;
