@@ -16,3 +16,4 @@ it("strapi is defined", () => {
 require("./content");
 require("./flowPage");
 require("./portalPage");
+require("./flowPageMigration");

@@ -6,6 +6,7 @@ const {
   registerPortalPageMiddleware,
 } = require("./portalPage/documentMiddleware");
 const { configurePortalPageViews } = require("./portalPage/viewConfiguration");
+const { registerFlowPageMigrationRoute } = require("./flowPageMigration/route");
 
 module.exports = {
   /**
@@ -17,6 +18,7 @@ module.exports = {
   register({ strapi }) {
     registerFlowPageMiddleware(strapi);
     registerPortalPageMiddleware(strapi);
+    registerFlowPageMigrationRoute(strapi);
   },
 
   /**

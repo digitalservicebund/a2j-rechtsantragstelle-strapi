@@ -81,3 +81,19 @@ Replaces all local data with a copy of remote instance
 - **no revert** possible
 - only(?) use for data migration, not for changing database structure (do this in the schemas instead)
 - you might not want to run a migration in unit tests -> check for `process.env.NODE_ENV === "test"` and return early
+
+## Form Pages migration
+
+Copies FormFlowPage, VorabCheckPage and ResultPage into Form Pages (`api::flow-page.flow-page`). Pages shared by several flows get one copy per flow. Publish state, locales, dynamic zones and relations are kept.
+
+**Do not run "Migrate" on Strapi staging before the switch-over.** The copies would go stale while editors keep working in the old collections. "Precheck" writes nothing and is safe everywhere.
+
+To test it against real data locally:
+
+1. Get a fresh copy of Strapi staging with `npm run transfer` (see above)
+2. Start Strapi with `npm run develop` and log in as a super admin
+3. Open "Form Pages migration" in the main menu
+4. Click "Precheck" and look at the report: duplicate flow and step pairs and empty required fields without a default lead to errors
+5. Click "Migrate". It deletes all Form Pages first, so you can run it again at any time. It refuses to run once a Form Page was changed after the last migration, so edits made after the switch-over are never lost
+
+The same runs without the admin page: `POST /flow-page-migration/run[?precheck=true]` with a super admin's token.
