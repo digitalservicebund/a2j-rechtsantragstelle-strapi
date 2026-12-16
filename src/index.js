@@ -2,6 +2,10 @@
 
 const { registerFlowPageMiddleware } = require("./flowPage/documentMiddleware");
 const { configureFlowPageViews } = require("./flowPage/viewConfiguration");
+const {
+  registerPortalPageMiddleware,
+} = require("./portalPage/documentMiddleware");
+const { configurePortalPageViews } = require("./portalPage/viewConfiguration");
 
 module.exports = {
   /**
@@ -12,6 +16,7 @@ module.exports = {
    */
   register({ strapi }) {
     registerFlowPageMiddleware(strapi);
+    registerPortalPageMiddleware(strapi);
   },
 
   /**
@@ -54,5 +59,6 @@ module.exports = {
       .updateRole(_authenticated.id, _authenticated);
 
     await configureFlowPageViews(strapi);
+    await configurePortalPageViews(strapi);
   },
 };

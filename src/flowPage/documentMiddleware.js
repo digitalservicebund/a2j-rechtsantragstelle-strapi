@@ -2,6 +2,7 @@
 
 const { errors } = require("@strapi/utils");
 const { domainOfFlowId } = require("../taxonomy/domains");
+const { themengebietOfDomain } = require("../taxonomy/themengebiete");
 
 const FLOW_PAGE = "api::flow-page.flow-page";
 const WRITE_ACTIONS = ["create", "update", "publish", "clone"];
@@ -37,15 +38,16 @@ const assertUniqueStep = async (strapi, rows) => {
 const syncDomain = async (strapi, rows) => {
   for (const row of rows) {
     const domain = domainOfFlowId(row.flow_id?.flowId);
-    if (row.domain !== domain) {
+    const themengebiet = themengebietOfDomain(domain);
+    if (row.domain !== domain || row.themengebiet !== themengebiet) {
       await strapi.db
         .query(FLOW_PAGE)
-        .update({ where: { id: row.id }, data: { domain } });
+        .update({ where: { id: row.id }, data: { domain, themengebiet } });
     }
   }
 };
 
-// Domain follows the flow, and a flow can have each stepId only once per locale.
+// Domain and themengebiet follow the flow, and a flow can have each stepId only once per locale.
 // The check runs after the write, in one transaction, so a duplicate rolls the write back.
 const registerFlowPageMiddleware = (strapi) => {
   strapi.documents.use(async (context, next) => {
@@ -53,6 +55,7 @@ const registerFlowPageMiddleware = (strapi) => {
       return next();
     }
     delete context.params?.data?.domain;
+    delete context.params?.data?.themengebiet;
 
     return strapi.db.transaction(async () => {
       const result = await next();

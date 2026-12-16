@@ -26,6 +26,59 @@
       "required": true,
       "unique": false
     },
+    "domain": {
+      "type": "enumeration",
+      "enum": [
+        "Beratungshilfe",
+        "Prozesskostenhilfe",
+        "Fluggastrechte",
+        "Geld einklagen",
+        "Kontopfändung",
+        "Nachlass",
+        "Grundbuchauszug",
+        "General"
+      ],
+      "required": true,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "themengebiet": {
+      "type": "enumeration",
+      "enum": [
+        "Justiz-IT und elektronischer Rechtsverkehr",
+        "Finanzielle Hilfen und Bezahlen",
+        "Zivilverfahren",
+        "Schulden, Insolvenz und Vollstreckung",
+        "Europa und Internationales",
+        "Familie und Erbe",
+        "Justizorganisation und Gremien",
+        "Handelsregister, Vereinsregister und Grundbuch",
+        "Gesetze und Rechtsprechung",
+        "Gerichte und Fachleute finden",
+        "Strafverfahren und Strafvollzug",
+        "Meta: Navigation und Pflichtseiten",
+        "General"
+      ],
+      "required": true,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      },
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "domain"
+            },
+            "General"
+          ]
+        }
+      }
+    },
     "pageMeta": {
       "type": "component",
       "pluginOptions": {

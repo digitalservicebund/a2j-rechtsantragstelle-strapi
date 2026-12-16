@@ -82,6 +82,33 @@ describe("flow pages", () => {
     });
   });
 
+  describe("themengebiet", () => {
+    it("follows the domain of the flow", async () => {
+      const page = await createFormPage(beratungshilfe, "/themengebiet");
+
+      expect((await findWithFlow(page.documentId)).themengebiet).toBe(
+        "Finanzielle Hilfen und Bezahlen",
+      );
+    });
+
+    it("ignores a value sent by the client", async () => {
+      const page = await strapi.documents(FLOW_PAGE).create({
+        data: {
+          pageType: "form",
+          pageTitle: "/themengebiet-client",
+          stepId: "/themengebiet-client",
+          heading: "Heading",
+          flow_id: beratungshilfe.documentId,
+          themengebiet: "Zivilverfahren",
+        },
+      });
+
+      expect((await findWithFlow(page.documentId)).themengebiet).toBe(
+        "Finanzielle Hilfen und Bezahlen",
+      );
+    });
+  });
+
   describe("unique flow and stepId", () => {
     it("rejects a second page with the same flow and stepId", async () => {
       await createFormPage(beratungshilfe, "/unique-create");
@@ -156,9 +183,18 @@ describe("flow pages", () => {
       expect(configuration.settings.defaultSortBy).toBe("domain");
     });
 
-    it("shows the domain as read only", () => {
-      expect(configuration.metadatas.domain.edit.editable).toBe(false);
+    it.each(["domain", "themengebiet"])("shows %s as read only", (name) => {
+      expect(configuration.metadatas[name].edit.editable).toBe(false);
     });
+
+    it.each(["domain", "themengebiet"])(
+      "explains where %s comes from",
+      (name) => {
+        expect(configuration.metadatas[name].edit.description).toMatch(
+          /automatically/,
+        );
+      },
+    );
 
     it("orders the zones and buttons like the app renders them", () => {
       const fields = configuration.layouts.edit.flat().map(({ name }) => name);

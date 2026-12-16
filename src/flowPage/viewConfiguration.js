@@ -4,6 +4,12 @@ const FLOW_PAGE = "api::flow-page.flow-page";
 
 const LIST = ["domain", "pageTitle", "pageType", "stepId"];
 
+// Set by the document middleware from the flow, with a help text for editors
+const READ_ONLY = {
+  domain: "Set automatically from the flow.",
+  themengebiet: "Set automatically from the domain.",
+};
+
 // In the order the app renders the page, as far as Strapi's boxes allow. Each dynamic zone
 // starts a new box, and after two zones in a row every following row is a box of its own.
 // A box with only hidden fields shows up empty, so the only row after the zones is the
@@ -20,8 +26,9 @@ const EDIT = [
   ],
   [
     { name: "domain", size: 6 },
-    { name: "resultType", size: 6 },
+    { name: "themengebiet", size: 6 },
   ],
+  [{ name: "resultType", size: 6 }],
   [
     { name: "preHeading", size: 6 },
     { name: "heading", size: 6 },
@@ -50,6 +57,7 @@ const LABELS = {
   stepId: "Step ID",
   pageTitle: "Page title",
   domain: "Domain",
+  themengebiet: "Themengebiet",
   resultType: "Result type",
   preHeading: "Pre-heading",
   heading: "Heading",
@@ -95,7 +103,10 @@ const configureFlowPageViews = async (strapi) => {
           ...(RELATION_MAIN_FIELDS[name] && {
             mainField: RELATION_MAIN_FIELDS[name],
           }),
-          ...(name === "domain" && { editable: false }),
+          ...(READ_ONLY[name] && {
+            editable: false,
+            description: READ_ONLY[name],
+          }),
         },
       },
     ]),

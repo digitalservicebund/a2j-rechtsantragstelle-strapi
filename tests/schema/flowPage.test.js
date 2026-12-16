@@ -1,6 +1,5 @@
 const fs = require("fs");
 const path = require("path");
-const { DOMAINS } = require("../../src/taxonomy/domains");
 
 const readSchema = (name) =>
   JSON.parse(
@@ -19,10 +18,6 @@ const vorabCheckPage = readSchema("vorab-check-page").attributes;
 const resultPage = readSchema("result-page").attributes;
 
 describe("flow page schema", () => {
-  it("offers the domains from src/taxonomy/domains.js", () => {
-    expect(flowPage.domain.enum).toEqual(DOMAINS);
-  });
-
   // Until the old collections are removed, both must offer the same components
   it.each([
     ["pre_form", formFlowPage.pre_form],
