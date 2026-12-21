@@ -7,7 +7,19 @@ module.exports = ({ env }) => {
     "strapi::poweredBy",
     "strapi::logger",
     "strapi::query",
-    "strapi::body",
+    // Limit request body size to 512MB for file uploads, form data, JSON, and text
+    // https://strapi.io/blog/strapi-upload-large-files-size-limit
+    {
+      name: "strapi::body",
+      config: {
+        formLimit: "512mb", // form body
+        jsonLimit: "512mb", // JSON body
+        textLimit: "512mb", // text body
+        formidable: {
+          maxFileSize: 512 * 1024 * 1024, // bytes: this is the one for files
+        },
+      },
+    },
     "strapi::session",
     "strapi::favicon",
     "strapi::public",
@@ -43,19 +55,6 @@ module.exports = ({ env }) => {
             ],
             upgradeInsecureRequests: null,
           },
-        },
-      },
-    },
-    // Limit request body size to 512MB for file uploads, form data, JSON, and text
-    // https://strapi.io/blog/strapi-upload-large-files-size-limit
-    {
-      name: "strapi::body",
-      config: {
-        formLimit: "512mb", // form body
-        jsonLimit: "512mb", // JSON body
-        textLimit: "512mb", // text body
-        formidable: {
-          maxFileSize: 512 * 1024 * 1024, // bytes: this is the one for files
         },
       },
     },
