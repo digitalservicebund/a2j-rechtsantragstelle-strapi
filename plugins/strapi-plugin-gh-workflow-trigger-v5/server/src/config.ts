@@ -1,11 +1,12 @@
 import { Core } from '@strapi/strapi';
 import { PLUGIN_ID } from '../../admin/src/pluginId';
 
-type PluginConfig = {
+export type PluginConfig = {
   owner: string;
   repo: string;
   workflow_id: string;
-  token: string;
+  appClientId: string;
+  appPrivateKey: string;
   branch: string;
   inputs: Record<string, string>;
 };
@@ -19,7 +20,8 @@ export const config = {
       owner: '',
       repo: '',
       workflow_id: '',
-      token: '',
+      appClientId: '',
+      appPrivateKey: '',
       branch: 'main',
       inputs: {},
     }) satisfies PluginConfig,
@@ -33,8 +35,11 @@ export const config = {
     if (!config.workflow_id) {
       throw new Error('workflow_id is required');
     }
-    if (!config.token) {
-      throw new Error('token is required');
+    if (!config.appClientId) {
+      throw new Error('GitHub App client ID is required');
+    }
+    if (!config.appPrivateKey) {
+      throw new Error('GitHub App private key is required');
     }
     if (!config.branch) {
       throw new Error('branch is required');
