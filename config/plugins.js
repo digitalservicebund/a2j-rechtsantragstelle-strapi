@@ -5,7 +5,8 @@ module.exports = ({ env }) => {
         owner: "digitalservicebund",
         repo: "a2j-rechtsantragstelle",
         workflow_id: "build-content.yml",
-        token: env("GITHUB_TOKEN", "dummy"),
+        appClientId: env("GITHUB_APP_CLIENT_ID", "dummy"),
+        appPrivateKey: env("GITHUB_APP_PRIVATE_KEY", "dummy"),
         branch: "main",
         inputs: {},
       },
@@ -16,6 +17,7 @@ module.exports = ({ env }) => {
       upload: {
         config: {
           provider: "aws-s3",
+          sizeLimit: 512 * 1024 * 1024, // bytes
           providerOptions: {
             baseUrl: `https://${env("OBS_BUCKET_NAME")}.${env("OBS_ENDPOINT")}`,
             s3Options: {
