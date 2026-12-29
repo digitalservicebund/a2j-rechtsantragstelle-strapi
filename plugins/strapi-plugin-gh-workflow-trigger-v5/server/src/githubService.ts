@@ -90,7 +90,7 @@ export default ({ strapi }: { strapi: Core.Strapi }) => ({
       });
   },
 
-  async trigger(username?: string) {
+  async trigger() {
     const config = getPluginConfig(strapi);
     const { owner, repo, workflow_id, branch: ref, inputs } = config;
 
@@ -108,7 +108,7 @@ export default ({ strapi }: { strapi: Core.Strapi }) => ({
   },
 
   async cancel(cancelUrl?: string) {
-    if (!cancelUrl) return false;
+    if (!cancelUrl) return { success: false, error: 'Missing cancel URL' };
 
     const config = getPluginConfig(strapi);
     // cancelUrl comes from the client: never send our token anywhere but this repo's runs
@@ -116,8 +116,13 @@ export default ({ strapi }: { strapi: Core.Strapi }) => ({
       return { success: false, error: 'Invalid cancel URL' };
     }
 
+    // GitHub answers 202 Accepted: the run is only cancelled some time later
     return githubFetch(config, cancelUrl, { method: 'POST' })
-      .then((response) => ({ success: response.status === 204 }))
-      .catch((error) => ({ success: false, error }));
+      .then((response) =>
+        response.status === 202
+          ? { success: true }
+          : { success: false, error: `GitHub responded with status ${response.status}` }
+      )
+      .catch((error) => ({ success: false, error: String(error) }));
   },
 });

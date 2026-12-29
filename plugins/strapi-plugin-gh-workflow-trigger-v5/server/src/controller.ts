@@ -11,7 +11,7 @@ export const githubController = ({ strapi }: { strapi: Core.Strapi }) => {
     },
 
     async trigger(ctx: Context) {
-      ctx.body = await ghService.trigger(ctx.state?.user?.email);
+      ctx.body = await ghService.trigger();
     },
 
     async cancel(ctx: Context) {

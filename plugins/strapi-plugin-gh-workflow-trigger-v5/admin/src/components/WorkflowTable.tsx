@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import { Cross } from '@strapi/icons';
-import { IconButton } from '@strapi/design-system';
+import { IconButton, Loader } from '@strapi/design-system';
 import { Link } from '@strapi/design-system';
 import { Table, Thead, Tbody, Tr, Td, Th } from '@strapi/design-system';
 import { Typography } from '@strapi/design-system';
@@ -8,12 +8,13 @@ import type { Workflow } from '../models/workflows';
 import { timeDifferenceString } from '../utils/time';
 import { StatusBadge } from './StatusBadge';
 
-type cancelOnClick = (cancel_url: string) => void;
-
 type WorkflowTableProps = {
   workflows?: Workflow[];
-  cancelOnClick: cancelOnClick;
+  cancellingIds: ReadonlySet<Workflow['id']>;
+  onCancel: (workflow: Workflow) => void;
 };
+
+type CancelButton = { isCancelling: boolean; onClick?: () => void };
 
 const columns = [
   'run_number',
@@ -23,7 +24,7 @@ const columns = [
   'status',
   'conclusion',
   'run_attempt',
-  'cancelOnClick',
+  'cancel',
   'html_url',
 ] as const;
 
@@ -34,32 +35,44 @@ const columnNames: Partial<Record<Columns, string>> = {
   run_attempt: 'Attempt',
   conclusion: 'Outcome',
   created_at: 'Started',
-  cancelOnClick: 'Cancel',
+  cancel: 'Cancel',
   run_number: 'Run',
 };
 
-const fieldTransforms: Partial<Record<Columns, (value: unknown) => JSX.Element>> = {
+const fieldTransforms: Partial<
+  Record<Columns, (value: string | number | CancelButton) => JSX.Element>
+> = {
   html_url: (html_url) => (
     <Link isExternal href={html_url}>
       Github
     </Link>
   ),
-  cancelOnClick: (cancelOnClick) => (
-    <IconButton disabled={cancelOnClick === undefined} withTooltip={false} onClick={cancelOnClick}>
-      <Cross />
-    </IconButton>
-  ),
+  cancel: (value) => {
+    const { isCancelling, onClick } = value as CancelButton;
+    return (
+      <IconButton
+        label={isCancelling ? 'Cancelling workflow' : 'Cancel workflow'}
+        disabled={isCancelling || onClick === undefined}
+        withTooltip={false}
+        onClick={onClick}
+      >
+        {isCancelling ? <Loader small>Cancelling workflow</Loader> : <Cross />}
+      </IconButton>
+    );
+  },
   conclusion: (conclusion) => <StatusBadge conclusion={conclusion as Workflow['conclusion']} />,
 };
 
-export const WorkflowTable = ({ workflows, cancelOnClick }: WorkflowTableProps) => {
+export const WorkflowTable = ({ workflows, cancellingIds, onCancel }: WorkflowTableProps) => {
   if (!workflows) return null;
   const strippedWorkflows = workflows
     .map((workflow) => ({
       ...workflow,
       duration: timeDifferenceString(new Date(workflow.created_at), new Date(workflow.updated_at)),
-      cancelOnClick:
-        workflow.status !== 'completed' ? () => cancelOnClick(workflow.cancel_url) : undefined,
+      cancel: {
+        isCancelling: cancellingIds.has(workflow.id),
+        onClick: workflow.status !== 'completed' ? () => onCancel(workflow) : undefined,
+      } satisfies CancelButton,
       author: workflow.actor.login,
     }))
     .map((workflow) => {
