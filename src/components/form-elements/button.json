@@ -8,34 +8,50 @@
   "attributes": {
     "look": {
       "type": "enumeration",
+      "required": true,
+      "default": "primary",
       "enum": [
         "primary",
         "secondary",
         "tertiary",
         "ghost"
-      ],
-      "default": "primary",
-      "required": true
+      ]
     },
     "size": {
       "type": "enumeration",
+      "required": true,
       "enum": [
         "large",
         "medium",
         "small"
-      ],
-      "required": true
+      ]
     },
     "fullWidth": {
       "type": "boolean",
-      "default": false,
-      "required": true
+      "required": true,
+      "default": false
     },
     "href": {
       "type": "string"
     },
     "text": {
       "type": "string"
+    },
+    "icon": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "iconPosition": {
+      "type": "enumeration",
+      "required": false,
+      "default": "left",
+      "enum": [
+        "left",
+        "right"
+      ]
     }
   }
 }
